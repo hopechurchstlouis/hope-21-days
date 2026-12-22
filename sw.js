@@ -1,4 +1,4 @@
-const cache='hope-family-2027-v4'
+const cache='hope-family-2027-v5'
 const assets=['./','./index.html','./style.css','./guide.js','./app.js','./archive.js','./hope.webp','./manifest.webmanifest','./192.png','./512.png']
 self.oninstall=e=>e.waitUntil(caches.open(cache).then(c=>c.addAll(assets)).then(()=>self.skipWaiting()))
 self.onactivate=e=>e.waitUntil(self.clients.claim())

@@ -8,11 +8,28 @@ const months='January February March April May June July August September Octobe
 const monthOf=([date])=>months[Number(date.slice(0,2))-1]
 const label=([date])=>monthOf([date])+' '+Number(date.slice(3,5))+', '+date.slice(-4)
 function switchView(past){
+ $('#landing').hidden=true
+ $('#home').setAttribute('aria-pressed','false')
  $('main').hidden=past
  $('#library').hidden=!past
  $('#current').setAttribute('aria-pressed',String(!past))
  $('#past').setAttribute('aria-pressed',String(past))
 }
+$('#home').onclick=()=>{
+ $('main').hidden=$('#library').hidden=true
+ $('#landing').hidden=false
+ $('#home').setAttribute('aria-pressed','true')
+ for(const id of ['#past','#current'])$(id).setAttribute('aria-pressed','false')
+}
+$('#openPlan').onclick=()=>{switchView(false);$('#current').focus()}
+$('#viewAll').onclick=()=>{switchView(true);$('#past').focus()}
+$('#features').replaceChildren(...studies.slice(0,3).map(item=>{
+ const b=button('',()=>showStudy(item),'row')
+ b.innerHTML='<span><em></em></span>'
+ b.querySelector('em').textContent=label(item)
+ b.querySelector('span').append(item[1])
+ return b
+}))
 $('#past').onclick=()=>switchView(true)
 $('#current').onclick=()=>switchView(false)
 showStudyDecember=n=>{showStudy(studies.find(x=>x[0]==='12.13.2026'));$('#daily').children[n].focus()}
@@ -40,11 +57,11 @@ function showStudy(item){
  if(!h)el.className='reading'
  $('#body').append(el)
  }
- $('#body').append(button('Back to archive',()=>dialog.close(),'primary'))
+ $('#body').append(button('Close study',()=>dialog.close(),'primary'))
 }
 const years=[...new Set(['2027','2026','2025',...studies.map(x=>x[0].slice(-4))])].sort().reverse()
 function selectYear(y){
- const list=studies.filter(x=>x[0].endsWith(y))
+ selected=y;const list=studies.filter(x=>x[0].endsWith(y))
  Array.from($('#years').children).forEach(b=>b.setAttribute('aria-pressed',String(b.textContent===y)))
  $('#months').replaceChildren()
  $('#total').textContent=y==='2027'?'January 4–24':list.length+' family guides'
@@ -75,5 +92,32 @@ for(const m of filters)$('#months').append(button(m,()=>filter(m)))
 filter(filters[0])
 }
 for(const y of years)$('#years').append(button(y,()=>selectYear(y)))
-selectYear('2026')
+let selected='2026'
+selectYear(selected)
+// Each series uses [title, first Sunday, last Sunday] in YYYY-MM-DD.
+const groups=[]
+const iso=([date])=>date.slice(6)+'-'+date.slice(0,2)+'-'+date.slice(3,5)
+function browse(series){
+ $('#years').hidden=$('#months').hidden=series
+ $('#dates').setAttribute('aria-pressed',String(!series))
+ $('#series').setAttribute('aria-pressed',String(series))
+ if(!series){selectYear(selected);return}
+ $('#period').textContent='Sermon series'
+ $('#total').textContent=''
+ $('#entries').replaceChildren()
+ if(!groups.length){
+ $('#entries').append('Series are coming soon. Browse all family guides by date for now.',button('Browse by date',()=>browse(false),'primary'))
+ return
+ }
+ for(const [title,start,end] of groups){
+ const items=studies.filter(item=>iso(item)>=start&&iso(item)<=end).reverse()
+ const block=document.createElement('details'),head=document.createElement('summary')
+ head.textContent=title+' · '+items.length
+ block.append(head)
+ for(const item of items)block.append(button(label(item)+' · '+item[1],()=>showStudy(item),'row'))
+ $('#entries').append(block)
+ }
+}
+$('#dates').onclick=()=>browse(false)
+$('#series').onclick=()=>browse(true)
 })()
