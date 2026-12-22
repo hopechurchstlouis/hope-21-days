@@ -45,6 +45,7 @@ function read(n,archived=false){
  const checked=archived?previous().includes(n):done.has(n)
  const chapter=ref.split(':')[0].replace(' ','.').replace('Luke','LUK').replace('Proverbs','PRO').replace('Matthew','MAT')
  openPanel('<small>'+(archived?'DEC '+(14+n)+', 2026':'DAY '+(n+1))+' · '+names[n%7].toUpperCase()+'</small><h2 id="heading">'+title+'</h2><a target="_blank" rel="noopener noreferrer" href="https://www.bible.com/bible/116/'+chapter+'.NLT">Read '+ref+' ↗</a><p>'+act+'</p><h3>Talk together</h3><p>'+talk+'</p><h3>Pray together</h3><p>'+pray+'</p>')
+ if(archived)$('#heading').after(serviceLink(studies.find(item=>item[0]==='12.13.2026')))
  $('#body').append(button(checked?'Undo completion':'✓  Mark day '+(n+1)+' complete',()=>{
    if(archived){
      const marked=new Set(previous())
