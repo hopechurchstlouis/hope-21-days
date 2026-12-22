@@ -108,11 +108,11 @@ function row(id,title,meta,open,group){
 }
 function studyRow(item){return row(item[0],item[1],label(item),()=>showStudy(item))}
 const range=g=>g.slice(1).map(d=>new Date(d+'T12:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'})).join(' – ')+', '+g[1].slice(0,4)
-function planRow(g){return row(g[1],g[0],range(g),()=>g===fast?go('current'):openSeries(g),g)}
+function planRow(g){return row(g[1],g[0],range(g),()=>g===fast?openFast():openSeries(g),g)}
 function drawList(){
  collection.innerHTML='<h2></h2>'
- collection.firstChild.textContent=tab==='series'?'Sermon series':'Favorites'
- if(tab==='series'){collection.append(...groups.map(planRow));return}
+ collection.firstChild.textContent=tab==='series'?'All Series':'Favorites'
+ if(tab==='series'){collection.append(...[fast,...groups].map(planRow));return}
  collection.append(...[fast,...groups].filter(g=>saved.has(g[1])).map(planRow),...studies.filter(x=>saved.has(x[0])).map(studyRow))
  december[0].days.forEach(([name],i)=>{
   const id='dec-day-'+i
@@ -120,13 +120,23 @@ function drawList(){
  })
  if(collection.childElementCount===1)collection.append('Tap a heart on a study or plan to save it here.')
 }
+function openFast(){
+ const origin=tab
+ const trigger=document.activeElement
+ go('current')
+ $('#planBack').onclick=()=>{
+  go(origin)
+  const target=trigger.isConnected?trigger:collection.querySelector('.row[data-key="2027-01-04"]')
+  target?.focus()
+ }
+}
 function go(name){
  tab=name;active=null
  for(const b of document.querySelectorAll('.switcher button'))b.setAttribute('aria-pressed',String(b.id===name))
  $('#landing').hidden=name!=='home';$('main').hidden=name!=='current';$('#library').hidden=name!=='past'
  detail.hidden=true;collection.hidden=!['favorites','series'].includes(name)
  if(!collection.hidden)drawList()
- refresh();$('#'+name).focus();window.scrollTo(0,0)
+ refresh();$(name==='current'?'#planBack':'#'+name).focus();window.scrollTo(0,0)
 }
 function openSeries(g){
  returnTo=document.activeElement;active=g
@@ -142,7 +152,7 @@ function openSeries(g){
 }
 function refresh(){
  document.querySelectorAll('.unit .row').forEach(b=>b.update?.())
- $('#current').textContent=done.size===21?'21 Days ✓':'21 Days'
+ $('#openPlan').textContent=done.size===21?'✓ Plan complete':'View plan →'
  if(!active)return
  const items=matches(active),next=items.find(x=>!completed.has(x[0])),n=items.filter(x=>completed.has(x[0])).length
  $('#detail .progress').hidden=!items.length
@@ -151,7 +161,7 @@ function refresh(){
  $('#resume').replaceChildren(next?button(n?'Continue study →':'Start study →',()=>showStudy(next),'primary'):'✓ Plan complete')
 }
 for(const b of document.querySelectorAll('.switcher button'))b.onclick=()=>go(b.id)
-$('#openPlan').onclick=()=>go('current')
+$('#openPlan').onclick=()=>openFast()
 $('#viewAll').onclick=()=>go('series')
 $('#features').replaceChildren(...groups.filter(g=>matches(g).length).slice(0,3).map(planRow))
 $('main h1').append(heart(fast[1],fast[0]))
