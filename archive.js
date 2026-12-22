@@ -7,36 +7,22 @@ let showStudyDecember
 const months='January February March April May June July August September October November December'.split(' ')
 const monthOf=([date])=>months[Number(date.slice(0,2))-1]
 const label=([date])=>monthOf([date])+' '+Number(date.slice(3,5))+', '+date.slice(-4)
-function switchView(past){
- $('#landing').hidden=true
- $('#home').setAttribute('aria-pressed','false')
- $('main').hidden=past
- $('#library').hidden=!past
- $('#current').setAttribute('aria-pressed',String(!past))
- $('#past').setAttribute('aria-pressed',String(past))
-}
-$('#home').onclick=()=>{
- $('main').hidden=$('#library').hidden=true
- $('#landing').hidden=false
- $('#home').setAttribute('aria-pressed','true')
- for(const id of ['#past','#current'])$(id).setAttribute('aria-pressed','false')
-}
-$('#openPlan').onclick=()=>{switchView(false);$('#current').focus()}
-$('#past').onclick=()=>switchView(true)
-$('#current').onclick=()=>switchView(false)
-showStudyDecember=n=>{showStudy(studies.find(x=>x[0]==='12.13.2026'));$('#daily').children[n].focus()}
+const groups=[["The Final Chapter", "2026-05-17", "2026-07-05"], ["The Other Side of the Cross", "2026-03-08", "2026-04-12"], ["The Land Called THERE", "2026-02-01", "2026-03-01"], ["Living Between Key Plays", "2025-11-09", "2025-12-07"], ["7 Obstacles to Answered Prayer", "2025-10-12", "2025-11-02"], ["Defiant Faith", "2025-08-17", "2025-10-05"], ["You Are a Supernatural Wonder", "2025-08-03", "2025-08-17"], ["Heaven's GPS", "2025-06-29", "2025-07-27"]]
+const iso=([date])=>date.slice(6)+'-'+date.slice(0,2)+'-'+date.slice(3,5)
+const matches=([,start,end])=>studies.filter(item=>iso(item)>=start&&iso(item)<=end).reverse()
+showStudyDecember=n=>{showStudy(studies.find(x=>x[0]==='12.13.2026'));$('#daily').children[n].firstChild.focus();refresh()}
 function showStudy(item){
  const [date,title,body]=item
  openPanel('<small></small><h2 id="heading"></h2>')
  $('#body small').textContent=label(item)
- $('#heading').textContent=title
+ $('#heading').textContent=title;$('#heading').append(heart(date,title))
  if(date==='12.13.2026'){
    const list=document.createElement('div');list.id='daily'
    $('#body').append('Daily studies · December 14–20',list)
    december[0].days.forEach(([name],i)=>{
     const b=button('',()=>{dialog.close();read(i,true)},'row')
     b.innerHTML='<span><em>'+names[i]+' · Dec '+(14+i)+(previous().includes(i)?' · Complete':'')+'</em>'+name+'</span>'
-    list.append(b)
+    const wrap=document.createElement('div');wrap.className='unit dailyUnit';wrap.append(b,heart('dec-day-'+i,name));list.append(wrap)
    })
    const h=document.createElement('h3');h.textContent='Original family guide';$('#body').append(h)
  }
@@ -49,7 +35,7 @@ function showStudy(item){
  if(!h)el.className='reading'
  $('#body').append(el)
  }
- $('#body').append(button('Close study',()=>dialog.close(),'primary'))
+ $('#body').append(button(completed.has(date)?'Undo completion':'✓ Mark study complete',()=>{toggle(completed,date);dialog.close();refresh()},'primary'))
 }
 const years=[...new Set(['2027','2026','2025',...studies.map(x=>x[0].slice(-4))])].sort().reverse()
 function selectYear(y){
@@ -62,21 +48,14 @@ function filter(m){
  const items=list.filter(x=>m===filters[0]||monthOf(x)===m)
  $('#period').textContent=m===filters[0]?y:m+' '+y
  Array.from($('#months').children).forEach((b,i)=>b.setAttribute('aria-pressed',String(filters[i]===m)))
- $('#entries').replaceChildren(...items.map(item=>{
- const [date,title]=item
- const b=button('',()=>showStudy(item),'row')
- b.setAttribute('aria-label',label(item)+' · '+title)
- b.innerHTML='<i aria-hidden="true"><em>'+monthOf(item).slice(0,3)+'</em>'+date.slice(3,5)+'</i><span></span>'
- b.querySelector('span').textContent=title
- return b
- }))
+ $('#entries').replaceChildren(...items.map(x=>studyRow(x)))
 }
 if(!list.length){
  $('#period').textContent=y
  $('#entries').replaceChildren()
  if(y==='2027'){
- const plan=button('21 Days of Prayer & Fasting  →',()=>{switchView(false);$('#current').focus()},'row')
- $('#entries').append(plan,'January 4–24, 2027')
+ const plan=planRow(fast)
+ $('#entries').append(plan)
  }else $('#entries').textContent='No family guides are available for this year yet.'
  return
 }
@@ -85,52 +64,96 @@ filter(filters[0])
 }
 for(const y of years)$('#years').append(button(y,()=>selectYear(y)))
 let selected='2026'
-selectYear(selected)
-// Each series uses [title, first Sunday, last Sunday] in YYYY-MM-DD.
-const groups=[["The Final Chapter", "2026-05-17", "2026-07-05"], ["The Other Side of the Cross", "2026-03-08", "2026-04-12"], ["The Land Called THERE", "2026-02-01", "2026-03-01"], ["Living Between Key Plays", "2025-11-09", "2025-12-07"], ["7 Obstacles to Answered Prayer", "2025-10-12", "2025-11-02"], ["Defiant Faith", "2025-08-17", "2025-10-05"], ["You Are a Supernatural Wonder", "2025-08-03", "2025-08-17"], ["Heaven's GPS", "2025-06-29", "2025-07-27"]]
-const iso=([date])=>date.slice(6)+'-'+date.slice(0,2)+'-'+date.slice(3,5)
-const matches=([,start,end])=>studies.filter(item=>iso(item)>=start&&iso(item)<=end).reverse()
-$('#viewAll').onclick=()=>{switchView(true);browse(true);$('#series').focus()}
-$('#features').replaceChildren(...groups.filter(group=>matches(group).length).slice(0,3).map(group=>{
- const [title,start]=group
- const b=button('',()=>{
-   switchView(true);browse(true)
-   const target=$('#entries').children[groups.indexOf(group)]
-   target.open=true
-   target.querySelector('summary').focus()
-   target.scrollIntoView({block:'nearest'})
- },'row')
- b.innerHTML='<span><em></em></span>'
- b.querySelector('em').textContent=start.slice(0,4)+' · '+matches(group).length+' guides'
- b.querySelector('span').append(title)
- return b
-}))
-function browse(series){
- $('#years').hidden=$('#months').hidden=series
- $('#dates').setAttribute('aria-pressed',String(!series))
- $('#series').setAttribute('aria-pressed',String(series))
- if(!series){selectYear(selected);return}
- $('#period').textContent='Sermon series'
- $('#total').textContent=groups.length+' series'
- $('#entries').replaceChildren()
- if(!groups.length){
- $('#entries').append('Series are coming soon. Browse all family guides by date for now.',button('Browse by date',()=>browse(false),'primary'))
- return
- }
- for(const [title,start,end] of groups){
- const items=matches([title,start,end])
- const block=document.createElement('details'),head=document.createElement('summary')
- const range=d=>new Date(d+'T12:00:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'})
- head.append(title)
- const meta=document.createElement('em')
- meta.textContent=range(start)+' – '+range(end)+', '+end.slice(0,4)+' · '+(items.length?items.length+' '+(items.length===1?'guide':'guides'):'No guides yet')
- head.append(meta)
- block.append(head)
- if(!items.length)block.append('No family guides are available for this series yet.')
- for(const item of items)block.append(button(label(item)+' · '+item[1],()=>showStudy(item),'row'))
- $('#entries').append(block)
- }
+
+const fast=['21 Days of Prayer & Fasting','2027-01-04','2027-01-24']
+function stored(key){
+ try{const v=JSON.parse(localStorage.getItem(key));return new Set(Array.isArray(v)?v:[])}catch{return new Set()}
 }
-$('#dates').onclick=()=>browse(false)
-$('#series').onclick=()=>browse(true)
+const completed=stored('unity-finished'),saved=stored('unity-hearts')
+let tab='home',active=null,returnTo
+const collection=$('#collection'),detail=$('#detail')
+function toggle(set,id){
+ if(set.has(id))set.delete(id);else set.add(id)
+ try{localStorage.setItem(set===saved?'unity-hearts':'unity-finished',JSON.stringify([...set]))}
+ catch{$('#notice').textContent='Storage unavailable. Changes may disappear when you leave.'}
+}
+function heart(id,title){
+ const b=button('',()=>{
+  toggle(saved,id)
+  document.querySelectorAll('.heart').forEach(el=>el.setAttribute('aria-pressed',String(saved.has(el.dataset.id))))
+  if(tab==='favorites'&&!active){const i=[...collection.querySelectorAll('.heart')].indexOf(b);drawList();if(!dialog.open)(collection.querySelectorAll('.heart')[Math.max(0,i-1)]||$('#favorites')).focus()}
+ },'heart')
+ b.dataset.id=id
+ b.setAttribute('aria-label','Favorite '+title)
+ b.setAttribute('aria-pressed',String(saved.has(id)))
+ b.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" width="23" height="23"><path stroke="currentColor" stroke-width="1.7" d="M12 21C9 18 2 14 2 8a5.5 5.5 0 0 1 10-3 5.5 5.5 0 0 1 10 3c0 6-7 10-10 13Z"/></svg>'
+ return b
+}
+function row(id,title,meta,open,group){
+ const wrap=document.createElement('div');wrap.className='unit'
+ const b=button('',open,'row')
+ b.innerHTML='<i></i><span><em></em></span>'
+ b.querySelector('span').append(title)
+ b.dataset.key=id
+ function update(){
+  const list=group&&matches(group)
+  const total=group===fast?21:list?.length
+  const count=group===fast?done.size:list?.filter(x=>completed.has(x[0])).length
+  const checked=group?total>0&&count===total:id.startsWith('dec-day-')?previous().includes(Number(id.slice(8))):completed.has(id)
+  b.classList.toggle('done',checked)
+  b.querySelector('i').textContent=checked?'✓':''
+  b.querySelector('em').textContent=meta+(group?(total?' · '+count+'/'+total:' · No guides yet'):'')+(checked?' · Complete':'')
+ }
+ b.update=update;update();wrap.append(b,heart(id,title));return wrap
+}
+function studyRow(item){return row(item[0],item[1],label(item),()=>showStudy(item))}
+const range=g=>g.slice(1).map(d=>new Date(d+'T12:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'})).join(' – ')+', '+g[1].slice(0,4)
+function planRow(g){return row(g[1],g[0],range(g),()=>g===fast?go('current'):openSeries(g),g)}
+function drawList(){
+ collection.innerHTML='<h2></h2>'
+ collection.firstChild.textContent=tab==='series'?'Sermon series':'Favorites'
+ if(tab==='series'){collection.append(...groups.map(planRow));return}
+ collection.append(...[fast,...groups].filter(g=>saved.has(g[1])).map(planRow),...studies.filter(x=>saved.has(x[0])).map(studyRow))
+ december[0].days.forEach(([name],i)=>{
+  const id='dec-day-'+i
+  if(saved.has(id))collection.append(row(id,name,'Dec '+(14+i)+', 2026',()=>read(i,true)))
+ })
+ if(collection.childElementCount===1)collection.append('Tap a heart on a study or plan to save it here.')
+}
+function go(name){
+ tab=name;active=null
+ for(const b of document.querySelectorAll('.switcher button'))b.setAttribute('aria-pressed',String(b.id===name))
+ $('#landing').hidden=name!=='home';$('main').hidden=name!=='current';$('#library').hidden=name!=='past'
+ detail.hidden=true;collection.hidden=!['favorites','series'].includes(name)
+ if(!collection.hidden)drawList()
+ refresh();$('#'+name).focus();window.scrollTo(0,0)
+}
+function openSeries(g){
+ returnTo=document.activeElement;active=g
+ collection.hidden=$('#landing').hidden=true;detail.hidden=false
+ detail.innerHTML='<section><button id="back">← Back</button><small></small><h1></h1><div class="progress"><b>Your progress</b><span></span><progress aria-label="Studies complete"></progress><div id="resume"></div></div></section><article><h2>Family study guide</h2></article>'
+ $('#back').onclick=()=>{go(tab);(returnTo.isConnected?returnTo:[...collection.querySelectorAll('.row')].find(b=>b.dataset.key===g[1]))?.focus()}
+ $('#detail small').textContent=range(g)
+ $('#detail h1').append(g[0],heart(g[1],g[0]))
+ const items=matches(g)
+ $('#detail article').append(...items.map(studyRow))
+ if(!items.length)$('#detail article').append('No family guides are available for this series yet.')
+ refresh();window.scrollTo(0,0);$('#back').focus()
+}
+function refresh(){
+ document.querySelectorAll('.unit .row').forEach(b=>b.update?.())
+ $('#current').textContent=done.size===21?'21 Days ✓':'21 Days'
+ if(!active)return
+ const items=matches(active),next=items.find(x=>!completed.has(x[0])),n=items.filter(x=>completed.has(x[0])).length
+ $('#detail .progress').hidden=!items.length
+ $('#detail progress').max=items.length||1;$('#detail progress').value=n
+ $('#detail .progress span').textContent=n+' of '+items.length+' studies'
+ $('#resume').replaceChildren(next?button(n?'Continue study →':'Start study →',()=>showStudy(next),'primary'):'✓ Plan complete')
+}
+for(const b of document.querySelectorAll('.switcher button'))b.onclick=()=>go(b.id)
+$('#openPlan').onclick=()=>go('current')
+$('#viewAll').onclick=()=>go('series')
+$('#features').replaceChildren(...groups.filter(g=>matches(g).length).slice(0,3).map(planRow))
+$('main h1').append(heart(fast[1],fast[0]))
+selectYear(selected)
 })()
