@@ -22,14 +22,6 @@ $('#home').onclick=()=>{
  for(const id of ['#past','#current'])$(id).setAttribute('aria-pressed','false')
 }
 $('#openPlan').onclick=()=>{switchView(false);$('#current').focus()}
-$('#viewAll').onclick=()=>{switchView(true);$('#past').focus()}
-$('#features').replaceChildren(...studies.slice(0,3).map(item=>{
- const b=button('',()=>showStudy(item),'row')
- b.innerHTML='<span><em></em></span>'
- b.querySelector('em').textContent=label(item)
- b.querySelector('span').append(item[1])
- return b
-}))
 $('#past').onclick=()=>switchView(true)
 $('#current').onclick=()=>switchView(false)
 showStudyDecember=n=>{showStudy(studies.find(x=>x[0]==='12.13.2026'));$('#daily').children[n].focus()}
@@ -95,25 +87,46 @@ for(const y of years)$('#years').append(button(y,()=>selectYear(y)))
 let selected='2026'
 selectYear(selected)
 // Each series uses [title, first Sunday, last Sunday] in YYYY-MM-DD.
-const groups=[]
+const groups=[["The Final Chapter", "2026-05-17", "2026-07-05"], ["The Other Side of the Cross", "2026-03-08", "2026-04-12"], ["The Land Called THERE", "2026-02-01", "2026-03-01"], ["Living Between Key Plays", "2025-11-09", "2025-12-07"], ["7 Obstacles to Answered Prayer", "2025-10-12", "2025-11-02"], ["Defiant Faith", "2025-08-17", "2025-10-05"], ["You Are a Supernatural Wonder", "2025-08-03", "2025-08-17"], ["Heaven's GPS", "2025-06-29", "2025-07-27"]]
 const iso=([date])=>date.slice(6)+'-'+date.slice(0,2)+'-'+date.slice(3,5)
+const matches=([,start,end])=>studies.filter(item=>iso(item)>=start&&iso(item)<=end).reverse()
+$('#viewAll').onclick=()=>{switchView(true);browse(true);$('#series').focus()}
+$('#features').replaceChildren(...groups.filter(group=>matches(group).length).slice(0,3).map(group=>{
+ const [title,start]=group
+ const b=button('',()=>{
+   switchView(true);browse(true)
+   const target=$('#entries').children[groups.indexOf(group)]
+   target.open=true
+   target.querySelector('summary').focus()
+   target.scrollIntoView({block:'nearest'})
+ },'row')
+ b.innerHTML='<span><em></em></span>'
+ b.querySelector('em').textContent=start.slice(0,4)+' · '+matches(group).length+' guides'
+ b.querySelector('span').append(title)
+ return b
+}))
 function browse(series){
  $('#years').hidden=$('#months').hidden=series
  $('#dates').setAttribute('aria-pressed',String(!series))
  $('#series').setAttribute('aria-pressed',String(series))
  if(!series){selectYear(selected);return}
  $('#period').textContent='Sermon series'
- $('#total').textContent=''
+ $('#total').textContent=groups.length+' series'
  $('#entries').replaceChildren()
  if(!groups.length){
  $('#entries').append('Series are coming soon. Browse all family guides by date for now.',button('Browse by date',()=>browse(false),'primary'))
  return
  }
  for(const [title,start,end] of groups){
- const items=studies.filter(item=>iso(item)>=start&&iso(item)<=end).reverse()
+ const items=matches([title,start,end])
  const block=document.createElement('details'),head=document.createElement('summary')
- head.textContent=title+' · '+items.length
+ const range=d=>new Date(d+'T12:00:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'})
+ head.append(title)
+ const meta=document.createElement('em')
+ meta.textContent=range(start)+' – '+range(end)+', '+end.slice(0,4)+' · '+(items.length?items.length+' '+(items.length===1?'guide':'guides'):'No guides yet')
+ head.append(meta)
  block.append(head)
+ if(!items.length)block.append('No family guides are available for this series yet.')
  for(const item of items)block.append(button(label(item)+' · '+item[1],()=>showStudy(item),'row'))
  $('#entries').append(block)
  }

@@ -128,3 +128,4 @@ summary{cursor:pointer;padding:15px 0;font-weight:600}
 #viewAll{font-size:.9rem}
 .switcher{gap:18px}
 }
+#entries details{border-bottom:1px solid #17171722;padding-bottom:6px;overflow-wrap:anywhere}#entries summary{font-size:1.1rem;letter-spacing:-.025em}#entries summary em{padding:5px 0 0 1.15rem;font-size:.9rem}#entries details[open]{padding-bottom:18px}
