@@ -7,13 +7,13 @@
 dialog ol{padding-left:1.4em}
 dialog li{margin-bottom:.75em}
 *{box-sizing:border-box}
-body{margin:0;background:rgb(var(--paper));color:rgb(var(--ink));font:1rem/1.5 Inter,"Helvetica Neue",Arial,sans-serif}
+body{margin:0;background:rgb(var(--paper));color:rgb(var(--ink));font:500 1rem/1.5 Inter,"Helvetica Neue",Arial,sans-serif}
 header,main{width:min(1080px,91%);margin:auto}
 header,strong,.progress,nav,.row{display:flex;align-items:center}
 header{justify-content:space-between;padding:24px 0;border-bottom:1px solid rgb(var(--ink) / 0.102)}
 strong{gap:9px;letter-spacing:-.045em;font-size:1.18rem}
 img{border-radius:10px}
-button,a{font:inherit;font-weight:650;cursor:pointer;color:inherit;border:0;background:none;min-height:46px;border-radius:14px}
+button,a{font:inherit;font-weight:600;cursor:pointer;color:inherit;border:0;background:none;min-height:46px;border-radius:14px}
 button:hover{background:rgb(var(--ink) / 0.043)}
 button:focus-visible,a:focus-visible{outline:3px solid rgb(var(--ink));outline-offset:2px}
 #install{background:rgb(var(--ink) / 0.043);color:rgb(var(--ink));padding:0 16px;font-size:.94rem;border-radius:24px}
@@ -39,7 +39,7 @@ button[aria-pressed=true]{background:rgb(var(--paper));box-shadow:0 2px 5px rgb(
 h3{font-size:1.24rem;letter-spacing:-.03em}
 .row{width:100%;text-align:left;gap:14px;border-radius:0;border-bottom:1px solid rgb(var(--ink) / 0.102);padding:13px 4px;font-size:1.07rem}
 .row span{flex:1}
-em{display:block;font-weight:450}
+em{display:block;font-weight:500}
 .row i{font-style:normal;border-radius:50%;background:rgb(var(--ink) / 0.043);color:rgb(var(--ink));min-width:42px;text-align:center;line-height:42px}
 .row.done i{background:rgb(var(--ink));color:rgb(var(--paper))}
 .row:after{content:'›';color:rgb(var(--ink));font-size:1.5rem}
@@ -56,16 +56,16 @@ body:has(dialog[open]){overflow:hidden}
 header{padding:8px 0}
 strong{height:76px;overflow:hidden;margin-left:-4px}
 img{border-radius:0}
-#install{display:inline-flex;align-items:center;gap:8px;font-weight:550;letter-spacing:-.025em}
+#install{display:inline-flex;align-items:center;gap:8px;font-weight:600;letter-spacing:-.025em}
 #install[hidden]{display:none}
 main{padding-top:52px;gap:9%;grid-template-columns:1fr 1.12fr}
 small{font-size:1rem;letter-spacing:-.02em;font-weight:500;color:rgb(var(--ink) / 0.667)}
-h1{font-size:clamp(3.6rem,6.4vw,5.6rem);line-height:.99;font-weight:650;letter-spacing:-.075em;margin:18px 0 42px}
-h2{font-weight:650;letter-spacing:-.055em}
-h3{font-weight:600}
+h1{font-size:clamp(3.6rem,6.4vw,5.6rem);line-height:1.03;font-weight:900;letter-spacing:-.055em;margin:18px 0 42px}
+h2{font-weight:800;letter-spacing:-.04em}
+h3{font-weight:700}
 nav{margin:24px 0 28px;border-radius:30px}
-nav button{border-radius:24px;font-weight:550}
-.row{font-weight:550;letter-spacing:-.025em;padding:15px 5px;gap:16px}
+nav button{border-radius:24px;font-weight:600}
+.row{font-weight:600;letter-spacing:-.025em;padding:15px 5px;gap:16px}
 .row i{font-size:.94rem;line-height:38px;min-width:38px;font-weight:500;font-variant-numeric:tabular-nums}
 .row:after{content:"";width:8px;height:8px;border:solid rgb(var(--ink) / 0.439);border-width:1.7px 1.7px 0 0;transform:rotate(45deg);margin-right:6px}
 em{letter-spacing:-.01em;margin-bottom:2px}
@@ -88,7 +88,7 @@ h2{font-size:1.65rem}dialog{padding:22px}.progress{gap:8px;margin:18px 0 32px}na
 [hidden]{display:none!important}
 .switcher,#library{width:min(1080px,91%);margin:auto}
 .switcher{display:flex;gap:24px;padding-top:10px}
-.switcher button{border-radius:0;padding:0 2px;color:rgb(var(--ink) / 0.667);font-weight:550}
+.switcher button{border-radius:0;padding:0 2px;color:rgb(var(--ink) / 0.667);font-weight:600}
 .switcher [aria-pressed=true]{background:none;box-shadow:none;color:rgb(var(--ink));border-bottom:2px solid}
 #library{display:grid;grid-template-columns:29% 1fr;gap:8%;padding:42px 0}
 #total{color:rgb(var(--ink) / 0.667);margin:10px 0 20px}
@@ -96,7 +96,7 @@ h2{font-size:1.65rem}dialog{padding:22px}.progress{gap:8px;margin:18px 0 32px}na
 #months button{display:flex;align-items:center;justify-content:space-between;padding:0 16px;font-weight:500;gap:14px}
 #months [aria-pressed=true]{background:rgb(var(--ink));color:rgb(var(--paper));box-shadow:none}
 #period{margin-bottom:16px}
-#entries i{border-radius:12px;line-height:1.2;padding:9px;min-width:60px;font-weight:650}
+#entries i{border-radius:12px;line-height:1.2;padding:9px;min-width:60px;font-weight:600}
 #entries i em{font-size:.75rem;text-transform:uppercase;letter-spacing:.05em}
 #entries .row{padding-block:19px}
 #body .reading{white-space:pre-line;overflow-wrap:anywhere;margin:12px 0}
@@ -116,7 +116,7 @@ h2{font-size:1.65rem}dialog{padding:22px}.progress{gap:8px;margin:18px 0 32px}na
 .hero{position:relative;isolation:isolate;overflow:hidden;background:#171717;color:#fefefe;border-radius:30px;padding:clamp(26px,5vw,60px)}
 .hero:after{content:"";position:absolute;inset:0;z-index:-1;background:repeating-radial-gradient(circle at 92% 112%,transparent 0 17px,#fefefe38 18px,transparent 19px);mask-image:linear-gradient(105deg,transparent 35%,black)}
 .hero small{color:#fefefecc}
-.hero h1{font-size:clamp(2rem,6.2vw,5rem);margin:18px 0 30px;letter-spacing:-.065em}
+.hero h1{font-size:clamp(2rem,6.2vw,5rem);margin:18px 0 30px;letter-spacing:-.05em}
 .hero button{border-radius:40px;background:#fefefe;color:#171717;padding:0 24px;min-height:50px}
 .sectionHead,#browse{display:flex;align-items:center;justify-content:space-between}
 .sectionHead{margin:32px 0 6px}
@@ -126,7 +126,7 @@ h2{font-size:1.65rem}dialog{padding:22px}.progress{gap:8px;margin:18px 0 32px}na
 #browse{margin:20px 0;background:rgb(var(--ink) / 0.043);padding:4px;border-radius:16px}
 #browse button{flex:1}
 footer{text-align:center;margin-top:48px;color:rgb(var(--ink) / 0.667);font-size:.9rem}
-summary{cursor:pointer;padding:15px 0;font-weight:600}
+summary{cursor:pointer;padding:15px 0;font-weight:700}
 @media(max-width:800px){
 #landing{max-width:530px;margin-top:20px}
 #features{grid-template-columns:1fr;gap:10px}
@@ -167,3 +167,9 @@ summary{cursor:pointer;padding:15px 0;font-weight:600}
 #metrics p{font-size:.94rem;margin:8px 0 14px}
 #metrics button{border:1px solid rgb(var(--ink) / 0.267);padding:0 12px;font-size:.91rem}
 footer{padding-bottom:24px}
+
+h1,h2,h3,summary,.row span{overflow-wrap:anywhere;min-width:0}
+h1,h2,h3{text-wrap:balance}
+#features .row,.unit .row,b{font-weight:700}
+.switcher [aria-pressed=true]{font-weight:700}
+.sectionHead{gap:12px}#viewAll{flex-shrink:0}
