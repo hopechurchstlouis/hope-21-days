@@ -74,7 +74,7 @@ if(installed())$('#install').hidden=true
 addEventListener('appinstalled',()=>$('#install').hidden=true)
 $('#install').onclick=async()=>{
  if(promptEvent){const e=promptEvent;promptEvent=null;await e.prompt();return}
- openPanel('<h2 id="heading">Install the app</h2><p>Install before starting your plan. Your checkmarks stay in the browser or app where you make them.</p><h3>iPhone or iPad</h3><p>Open the link in Safari. Tap Share, then Add to Home Screen. If shown, turn on Open as Web App. Tap Add.</p><h3>Android</h3><p>Open in Chrome, tap ⋮ and choose Add to Home screen, then Install if offered.</p><h3>Computer</h3><p>Open in Chrome or Edge and use the install option in the address bar or browser menu. You can also bookmark this page.</p>')
+ openPanel('<h2 id="heading">Install the app</h2><p>Install before starting your plan. Your checkmarks stay in the browser or app where you make them.</p><h3>iPhone or iPad</h3><p>Open this page in Safari.</p><ol><li>Tap the three lines to the left of the address bar, then tap <b>Share</b>. If you already see the Share icon (a square with an up arrow), tap it directly.</li><li>Scroll down and tap <b>Add to Home Screen</b>. If needed, tap <b>More</b> to find it.</li><li>Turn on <b>Open as Web App</b> if shown, then tap <b>Add</b>.</li></ol><h3>Android</h3><p>Open in Chrome, tap ⋮ and choose Add to Home screen, then Install if offered.</p><h3>Computer</h3><p>Open in Chrome or Edge and use the install option in the address bar or browser menu. You can also bookmark this page.</p>')
 }
 if(typeof weeks==='undefined')$('#plan').textContent='Studies could not load. Reconnect and refresh this page.'
 else render()
