@@ -173,3 +173,5 @@ h1,h2,h3{text-wrap:balance}
 #features .row,.unit .row,b{font-weight:700}
 .switcher [aria-pressed=true]{font-weight:700}
 .sectionHead{gap:12px}#viewAll{flex-shrink:0}
+
+#body .weekBack{display:block;padding:0;margin-bottom:6px}#body #daily .row{padding-block:14px}#body details summary{min-height:48px}#body .primary + a{display:flex;margin-top:18px}
