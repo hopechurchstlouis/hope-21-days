@@ -17,9 +17,10 @@ const label=([date])=>monthOf([date])+' '+Number(date.slice(3,5))+', '+date.slic
 const groups=[["The Final Chapter", "2026-05-17", "2026-07-05"], ["The Other Side of the Cross", "2026-03-08", "2026-04-12"], ["The Land Called THERE", "2026-02-01", "2026-03-01"], ["Living Between Key Plays", "2025-11-09", "2025-12-07"], ["7 Obstacles to Answered Prayer", "2025-10-12", "2025-11-02"], ["Defiant Faith", "2025-08-17", "2025-10-05"], ["You Are a Supernatural Wonder", "2025-08-03", "2025-08-17"], ["Heaven's GPS", "2025-06-29", "2025-07-27"]]
 const iso=([date])=>date.slice(6)+'-'+date.slice(0,2)+'-'+date.slice(3,5)
 const matches=([,start,end])=>studies.filter(item=>!(start==="2025-08-03"&&item[0]==="08.17.2025")&&iso(item)>=start&&iso(item)<=end).reverse()
-showStudyDecember=n=>{showStudy(studies.find(x=>x[0]==='12.13.2026'));$('#daily').children[n].firstChild.focus();refresh()}
-function showStudy(item){
+showStudyDecember=n=>{showStudy(studies.find(x=>x[0]==='12.13.2026'),true);$('#daily').children[n].firstChild.focus();refresh()}
+function showStudy(item,returning=false){
  const [date,title,body]=item
+ if(!returning)window.unityEvent?.('page_view','study/'+date,date+' · '+title)
  openPanel('<small></small><h2 id="heading"></h2>')
  $('#body small').textContent=label(item)
  $('#heading').textContent=title;$('#heading').append(heart(date,title))

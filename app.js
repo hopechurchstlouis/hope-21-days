@@ -40,7 +40,12 @@ function openPanel(content){
  $('#body').innerHTML=content
  dialog.showModal();dialog.scrollTop=0
 }
+let fastOpened=false
 function read(n,archived=false){
+ if(!archived&&typeof window!=='undefined'){
+   window.unityEvent?.('page_view','21-days/day-'+(n+1),'21 Days · Day '+(n+1))
+   if(!done.size&&!fastOpened){fastOpened=true;window.unityEvent?.('fast_start')}
+ }
  const [title,ref,act,talk,pray]=archived?december[0].days[n]:day(n)
  const checked=archived?previous().includes(n):done.has(n)
  const chapter=ref.split(':')[0].replace(' ','.').replace('Luke','LUK').replace('Proverbs','PRO').replace('Matthew','MAT')
@@ -53,7 +58,10 @@ function read(n,archived=false){
      try{localStorage.setItem('hope-2027-family-v1',JSON.stringify([...marked]))}catch{alert('Unable to save progress on this device.');return}
      dialog.close();showStudyDecember(n);return
    }
-   if(done.has(n))done.delete(n);else done.add(n)
+   if(done.has(n))done.delete(n);else{
+    done.add(n)
+    if(done.size===21)window.unityEvent?.('fast_finish')
+   }
    try{localStorage.setItem(key,JSON.stringify([...done]))}catch{warn()}
    dialog.close();week=Math.floor(n/7);render()
    $('#plan').children[n%7+1].focus({preventScroll:true})

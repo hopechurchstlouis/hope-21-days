@@ -155,3 +155,7 @@ summary{cursor:pointer;padding:15px 0;font-weight:600}
 .switcher{justify-content:space-between;gap:6px;flex-wrap:wrap}
 .switcher button{font-size:clamp(.8rem,3.55vw,1rem);padding:0}
 }
+#metrics{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);width:min(94%,600px);background:#fefefe;color:#171717;padding:20px;border:1px solid #17171733;border-radius:20px;box-shadow:0 6px 36px #17171726;z-index:5;max-height:62dvh;overflow:auto}
+#metrics p{font-size:.94rem;margin:8px 0 14px}
+#metrics button{border:1px solid #17171744;padding:0 12px;font-size:.91rem}
+footer{padding-bottom:24px}
